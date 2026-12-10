@@ -15,6 +15,8 @@ elif [[ $AndroidVER == "15" ]];then
     bash $WORK_DIR/bin/package/NOTIFICATION_FIX/A15/RUN.SH
 elif [[ $AndroidVER == "16" ]];then
     bash $WORK_DIR/bin/package/NOTIFICATION_FIX/A16/RUN.SH
+elif [[ $AndroidVER == "17" ]];then
+    bash $WORK_DIR/bin/package/NOTIFICATION_FIX/A17/RUN.SH
 fi
 
 fi

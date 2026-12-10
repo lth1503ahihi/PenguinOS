@@ -5,9 +5,21 @@ work_dir=$(pwd)
 magiskboot="$work_dir/bin/magiskboot"
 prop="$work_dir/bin/package/KouseiPatcher/prop"
 SEARCH_DIR="build/baserom/images"
+device_code=$(cat "$work_dir/bin/ddevice/device_f.txt" 2>/dev/null || true)
 
-# 1. Patch vendor_boot.img (chỉ bổ sung cờ fake lock vào cuối cmdline)
-if [ -f "$work_dir/$SEARCH_DIR/vendor_boot.img" ]; then 
+# Riêng onyx: chỉ patch /system/bin/init bằng FakeLock, không đụng vendor_boot.img
+if [[ "$device_code" == "onyx" ]]; then
+  INIT_BIN="$work_dir/$SEARCH_DIR/system/system/bin/init"
+  if [ -f "$INIT_BIN" ]; then
+    echo "[FAKELOCK] - Patching $INIT_BIN for onyx..."
+    python3 "$work_dir/bin/package/KouseiPatcher/patch_init_autofakelock.py" "$INIT_BIN" "${INIT_BIN}.patched" --force
+    if [ -f "${INIT_BIN}.patched" ]; then
+      mv -f "${INIT_BIN}.patched" "$INIT_BIN"
+      chmod 755 "$INIT_BIN"
+      echo "[FAKELOCK] - Patched init for onyx successfully!"
+    fi
+  fi
+elif [ -f "$work_dir/$SEARCH_DIR/vendor_boot.img" ]; then 
   echo "[IMGPATCH] - PATCHING vendor_boot.img"
   mkdir -p "$work_dir/temp_boot"
 

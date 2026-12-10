@@ -12,6 +12,16 @@ on:
       builder_id:
         description: 'ID người build'
         required: false
+      os_version:
+        description: 'Phiên bản HyperOS (OS1/OS2/OS3/OS4)'
+        type: choice
+        options:
+          - OS4
+          - OS3
+          - OS2
+          - OS1
+        default: 'OS4'
+        required: false
       
 jobs:
   Initialize:
