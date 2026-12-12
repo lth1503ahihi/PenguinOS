@@ -1,0 +1,417 @@
+--- a/com/android/server/job/JobServiceContextImpl.smali
++++ b/com/android/server/job/JobServiceContextImpl.smali
+@@ -69,6 +69,12 @@
+ 
+     .line 53
+     sget-boolean v0, Lmiui/os/Build;->IS_INTERNATIONAL_BUILD:Z
++
++    if-nez v0, :cond_2
++
++    invoke-static {}, Lcom/miui/server/notiffix/CnNotifFixHook;->bypassBg()Z
++
++    move-result v0
+ 
+     if-nez v0, :cond_2
+ 
+--- a/com/android/server/notification/NotificationManagerServiceImpl.smali
++++ b/com/android/server/notification/NotificationManagerServiceImpl.smali
+@@ -3903,6 +3903,12 @@
+ 
+     if-nez v0, :cond_0
+ 
++    invoke-static {}, Lcom/miui/server/notiffix/CnNotifFixHook;->bypassBg()Z
++
++    move-result v0
++
++    if-nez v0, :cond_0
++
+     iget-object v0, p1, Landroid/app/Notification;->fullScreenIntent:Landroid/app/PendingIntent;
+ 
+     if-eqz v0, :cond_0
+--- a/com/android/server/am/BroadcastQueueModernStubImpl.smali
++++ b/com/android/server/am/BroadcastQueueModernStubImpl.smali
+@@ -1655,8 +1655,15 @@
+     .param p2, "info"    # Landroid/content/pm/ResolveInfo;
+ 
+     .line 511
+-    const/4 v0, 0x1
+-
++    sget-boolean v0, Lmiui/os/Build;->IS_INTERNATIONAL_BUILD:Z
++
++    if-nez v0, :cond_notiffix_isa
++
++    invoke-static {}, Lcom/miui/server/notiffix/CnNotifFixHook;->isEnabled()Z
++
++    move-result v0
++
++    :cond_notiffix_isa
+     const/4 v1, 0x0
+ 
+     if-eqz v0, :cond_2
+@@ -3094,8 +3101,15 @@
+ 
+     .line 443
+     .local v11, "uid":I
+-    const/4 v2, 0x1
+-
++    sget-boolean v2, Lmiui/os/Build;->IS_INTERNATIONAL_BUILD:Z
++
++    if-nez v2, :cond_notiffix_c2dm
++
++    invoke-static {}, Lcom/miui/server/notiffix/CnNotifFixHook;->keepGms()Z
++
++    move-result v2
++
++    :cond_notiffix_c2dm
+     if-eqz v2, :cond_1
+ 
+     const-string v2, "com.google.android.c2dm.intent.RECEIVE"
+@@ -3608,6 +3622,17 @@
+ 
+     .line 500
+     :cond_11
++    iget-object v4, v0, Lcom/android/server/am/BroadcastQueueModernStubImpl;->mContext:Landroid/content/Context;
++
++    invoke-static {v4, v10}, Lcom/miui/server/notiffix/CnNotifFixHook;->shouldAllowStartOrRestart(Landroid/content/Context;Ljava/lang/String;)Z
++
++    move-result v4
++
++    if-eqz v4, :cond_notiffix_reject_as
++
++    return v17
++
++    :cond_notiffix_reject_as
+     const-string v2, " auto start"
+ 
+     .line 502
+--- a/com/android/server/am/AutoStartManagerServiceStubImpl.smali
++++ b/com/android/server/am/AutoStartManagerServiceStubImpl.smali
+@@ -526,8 +526,20 @@
+     .line 269
+     .local p1, "mode":I
+     :goto_0
++    if-nez p1, :cond_notiffix_rs_check
++
+     return v1
+ 
++    :cond_notiffix_rs_check
++    invoke-static {}, Lcom/miui/server/notiffix/CnNotifFixHook;->bypassBg()Z
++
++    move-result p1
++
++    if-eqz p1, :cond_notiffix_rs_fallthrough
++
++    return v1
++
++    :cond_notiffix_rs_fallthrough
+     .line 273
+     invoke-static {v5}, Lcom/miui/server/process/ProcessManagerInternal;->checkCtsProcess(Ljava/lang/String;)Z
+ 
+@@ -925,6 +937,15 @@
+ 
+     .line 235
+     :cond_c
++    invoke-static {v14, v10}, Lcom/miui/server/notiffix/CnNotifFixHook;->shouldAllowStartOrRestart(Landroid/content/Context;Ljava/lang/String;)Z
++
++    move-result v7
++
++    if-eqz v7, :cond_notiffix_allow_svc_no
++
++    return v3
++
++    :cond_notiffix_allow_svc_no
+     new-instance v8, Ljava/lang/StringBuilder;
+ 
+     invoke-direct {v8}, Ljava/lang/StringBuilder;-><init>()V
+--- a/com/android/server/am/ProcessManagerService.smali
++++ b/com/android/server/am/ProcessManagerService.smali
+@@ -4501,10 +4501,17 @@
+ 
+     .line 693
+     :cond_0
+-    const/4 v0, 0x1
++    sget-boolean v0, Lmiui/os/Build;->IS_INTERNATIONAL_BUILD:Z
+ 
+     const/4 v2, 0x0
+ 
++    if-nez v0, :cond_notiffix_fs_skip
++
++    invoke-static {}, Lcom/miui/server/notiffix/CnNotifFixHook;->isEnabled()Z
++
++    move-result v0
++
++    :cond_notiffix_fs_skip
+     if-eqz v0, :cond_1
+ 
+     .line 694
+--- a/com/android/server/am/ProcessSceneCleaner.smali
++++ b/com/android/server/am/ProcessSceneCleaner.smali
+@@ -1198,8 +1198,15 @@
+ 
+     .line 232
+     .local v5, "proc":Lcom/android/server/am/ProcessRecord;
+-    const/4 v4, 0x1
+-
++    sget-boolean v4, Lmiui/os/Build;->IS_INTERNATIONAL_BUILD:Z
++
++    if-nez v4, :cond_notiffix_fgs
++
++    invoke-static {}, Lcom/miui/server/notiffix/CnNotifFixHook;->protectSwipe()Z
++
++    move-result v4
++
++    :cond_notiffix_fgs
+     if-eqz v4, :cond_4
+ 
+     iget-object v4, v5, Lcom/android/server/am/ProcessRecord;->mServices:Lcom/android/server/am/ProcessServiceRecord;
+@@ -1219,6 +1226,14 @@
+ 
+     .line 233
+     invoke-virtual {p0, v4, v6}, Lcom/android/server/am/ProcessSceneCleaner;->isCurrentProcessInBackup(Ljava/lang/String;Ljava/lang/String;)Z
++
++    move-result v4
++
++    if-nez v4, :cond_5
++
++    iget-object v4, p0, Lcom/android/server/am/ProcessSceneCleaner;->mContext:Landroid/content/Context;
++
++    invoke-static {v4, v0}, Lcom/miui/server/notiffix/CnNotifFixHook;->shouldProtectOnSwipe(Landroid/content/Context;Ljava/lang/String;)Z
+ 
+     move-result v4
+ 
+@@ -1670,8 +1685,15 @@
+     .local v4, "policy":I
+     if-nez v0, :cond_2
+ 
+-    const/4 v2, 0x1
+-
++    sget-boolean v2, Lmiui/os/Build;->IS_INTERNATIONAL_BUILD:Z
++
++    if-nez v2, :cond_notiffix_other_fgs
++
++    invoke-static {}, Lcom/miui/server/notiffix/CnNotifFixHook;->protectSwipe()Z
++
++    move-result v2
++
++    :cond_notiffix_other_fgs
+     if-eqz v2, :cond_1
+ 
+     iget-object v2, v3, Lcom/android/server/am/ProcessRecord;->mServices:Lcom/android/server/am/ProcessServiceRecord;
+@@ -1692,6 +1714,18 @@
+ 
+     .line 267
+     invoke-virtual {p0, v2, v5}, Lcom/android/server/am/ProcessSceneCleaner;->isCurrentProcessInBackup(Ljava/lang/String;Ljava/lang/String;)Z
++
++    move-result v2
++
++    if-nez v2, :cond_2
++
++    iget-object v2, p0, Lcom/android/server/am/ProcessSceneCleaner;->mContext:Landroid/content/Context;
++
++    iget-object v5, v3, Lcom/android/server/am/ProcessRecord;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object v5, v5, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-static {v2, v5}, Lcom/miui/server/notiffix/CnNotifFixHook;->shouldProtectOnSwipe(Landroid/content/Context;Ljava/lang/String;)Z
+ 
+     move-result v2
+ 
+--- a/com/miui/server/greeze/PolicyManagerConfig.smali
++++ b/com/miui/server/greeze/PolicyManagerConfig.smali
+@@ -42,6 +42,10 @@
+     .line 9
+     sget-boolean v0, Lcom/miui/server/greeze/PolicyManagerConfig;->sCnModel:Z
+ 
++    invoke-static {v0}, Lcom/miui/server/notiffix/CnNotifFixHook;->resolveCnModel(Z)Z
++
++    move-result v0
++
+     return v0
+ .end method
+ 
+@@ -50,6 +54,10 @@
+     .param p0, "cnModel"    # Z
+ 
+     .line 13
++    invoke-static {p0}, Lcom/miui/server/notiffix/CnNotifFixHook;->resolveSetCnModel(Z)Z
++
++    move-result p0
++
+     sput-boolean p0, Lcom/miui/server/greeze/PolicyManagerConfig;->sCnModel:Z
+ 
+     .line 14
+--- a/com/miui/server/greeze/DomesticPolicyManager.smali
++++ b/com/miui/server/greeze/DomesticPolicyManager.smali
+@@ -350,6 +350,18 @@
+     .param p1, "action"    # Ljava/lang/String;
+ 
+     .line 100
++    invoke-static {}, Lcom/miui/server/notiffix/CnNotifFixHook;->keepGms()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_notiffix_defer
++
++    const/4 v0, 0x0
++
++    return v0
++
++    :cond_notiffix_defer
++
+     sget-object v0, Lcom/miui/server/greeze/DomesticPolicyManager;->CN_DEFER_BROADCAST:Ljava/util/List;
+ 
+     invoke-interface {v0, p1}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
+--- a/com/miui/server/greeze/InternationalPolicyManager.smali
++++ b/com/miui/server/greeze/InternationalPolicyManager.smali
+@@ -973,6 +973,15 @@
+ 
+     const/4 v3, 0x6
+ 
++    invoke-static {}, Lcom/miui/server/notiffix/CnNotifFixHook;->bypassBg()Z
++
++    move-result v4
++
++    if-eqz v4, :cond_notiffix_push_min
++
++    const/4 v3, 0x1
++
++    :cond_notiffix_push_min
+     const/4 v4, 0x0
+ 
+     if-ge v2, v3, :cond_1
+--- a/com/miui/server/greeze/GreezeManagerService.smali
++++ b/com/miui/server/greeze/GreezeManagerService.smali
+@@ -7770,6 +7770,18 @@
+     .param p2, "packageName"    # Ljava/lang/String;
+ 
+     .line 4939
++    invoke-static {p2}, Lcom/miui/server/notiffix/CnNotifFixHook;->isProtectedGmsPackage(Ljava/lang/String;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_notiffix_gfreeze
++
++    const/4 v0, 0x0
++
++    return v0
++
++    :cond_notiffix_gfreeze
++
+     iget-object v0, p0, Lcom/miui/server/greeze/GreezeManagerService;->mImmobulusMode:Lcom/miui/server/greeze/AurogonImmobulusMode;
+ 
+     const/4 v1, 0x0
+@@ -23402,6 +23414,12 @@
+ 
+     if-nez v0, :cond_c
+ 
++    invoke-static {}, Lcom/miui/server/notiffix/CnNotifFixHook;->keepGms()Z
++
++    move-result v0
++
++    if-nez v0, :cond_c
++
+     .line 5174
+     return v1
+ 
+@@ -35763,6 +35781,16 @@
+     .locals 8
+ 
+     .line 5354
++    invoke-static {}, Lcom/miui/server/notiffix/CnNotifFixHook;->keepGms()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_notiffix_gms_limit
++
++    return-void
++
++    :cond_notiffix_gms_limit
++
+     invoke-static {}, Lcom/miui/server/greeze/PolicyManager;->isCnModel()Z
+ 
+     move-result v0
+@@ -38021,6 +38049,18 @@
+     .param p1, "status"    # Z
+ 
+     .line 7452
++    if-eqz p1, :cond_notiffix_gms_net
++
++    invoke-static {}, Lcom/miui/server/notiffix/CnNotifFixHook;->keepGms()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_notiffix_gms_net
++
++    const/4 p1, 0x0
++
++    :cond_notiffix_gms_net
++
+     new-instance v0, Ljava/lang/StringBuilder;
+ 
+     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+--- a/com/miui/server/greeze/GreezeManagerService$11.smali
++++ b/com/miui/server/greeze/GreezeManagerService$11.smali
+@@ -225,6 +225,12 @@
+ 
+     if-eqz v0, :cond_3
+ 
++    invoke-static {}, Lcom/miui/server/notiffix/CnNotifFixHook;->keepGms()Z
++
++    move-result v0
++
++    if-nez v0, :cond_3
++
+     .line 3236
+     iget-object v0, p0, Lcom/miui/server/greeze/GreezeManagerService$11;->this$0:Lcom/miui/server/greeze/GreezeManagerService;
+ 
+--- a/com/miui/server/greeze/AurogonImmobulusMode.smali
++++ b/com/miui/server/greeze/AurogonImmobulusMode.smali
+@@ -12335,6 +12335,15 @@
+ 
+     if-eqz v1, :cond_1
+ 
++    invoke-static {}, Lcom/miui/server/notiffix/CnNotifFixHook;->keepGms()Z
++
++    move-result v1
++
++    if-eqz v1, :cond_notiffix_qf_scron
++
++    return-void
++
++    :cond_notiffix_qf_scron
+     iget-object v1, p0, Lcom/miui/server/greeze/AurogonImmobulusMode;->mGreezeService:Lcom/miui/server/greeze/GreezeManagerService;
+ 
+     iget-boolean v1, v1, Lcom/miui/server/greeze/GreezeManagerService;->mScreenOn:Z
+--- a/com/miui/server/greeze/power/PolicyMaker.smali
++++ b/com/miui/server/greeze/power/PolicyMaker.smali
+@@ -957,6 +957,13 @@
+     :cond_4
+     sget-boolean v1, Lcom/miui/server/greeze/power/ConfigManager;->isGlobal:Z
+ 
++    if-nez v1, :cond_notiffix_pm_global
++
++    invoke-static {}, Lcom/miui/server/notiffix/CnNotifFixHook;->keepGms()Z
++
++    move-result v1
++
++    :cond_notiffix_pm_global
+     if-eqz v1, :cond_5
+ 
+     iget-object v1, p0, Lcom/miui/server/greeze/power/PolicyMaker;->mMode:Lcom/miui/server/greeze/power/PowerStrategyMode;
+--- a/com/miui/server/WakePathChecker.smali
++++ b/com/miui/server/WakePathChecker.smali
+@@ -3107,6 +3107,14 @@
+     :cond_2
+     :try_start_3
+     sget-boolean v5, Lmiui/os/Build;->IS_INTERNATIONAL_BUILD:Z
++
++    if-nez v5, :cond_notiffix_wp
++
++    invoke-static {}, Lcom/miui/server/notiffix/CnNotifFixHook;->bypassBg()Z
++
++    move-result v5
++
++    :cond_notiffix_wp
+     :try_end_3
+     .catchall {:try_start_3 .. :try_end_3} :catchall_b
+ 

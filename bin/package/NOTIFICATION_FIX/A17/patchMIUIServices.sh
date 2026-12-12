@@ -71,57 +71,13 @@ jar_util()
         fi
     fi
 }
-find_and_replace() {
-    local search=$1
-    local replace=$2
-    local base_dir=$work_dir/jar_temp/miui-services.jar.out
-	local files=(
-        "ActivityManagerServiceImpl.smali"
-        "BroadcastQueueModernStubImpl.smali"
-        "MiProcessTracker.smali"
-        "MutableActivityManagerShellCommandStubImpl.smali"
-        "PreStartFeedbackImpl.smali"
-        "ProcessManagerService.smali"
-        "ProcessPolicy.smali"
-        "ProcessSceneCleaner.smali"
-        "AudioServiceStubImpl.smali"
-        "ClipboardChecker.smali"
-        "ClipboardServiceStubImpl.smali"
-        "DevicePolicyManagerServiceStubImpl.smali"
-        "InputManagerServiceStubImpl.smali"
-        "InputMethodManagerServiceImpl.smali"
-        "SogouInputMethodSwitcher.smali"
-        "JobServiceContextImpl.smali"
-        "GnssEventTrackingImpl.smali"
-        "PackageManagerServiceImpl.smali"
-        "MiuiShortcutTriggerHelper\$ShortcutSettingsObserver.smali"
-        "ActivityTaskSupervisorImpl.smali"
-        "MiuiSplitInputMethodImpl.smali"
-        "WindowManagerServiceImpl.smali"
-        "DeviceIdleControllerStubImpl.smali"
-        "ForceDarkAppListManager.smali"
-    )
-
-    for file in "${files[@]}"; do
-        file_path=$(find "$base_dir" -name "$file")
-        if [[ -n $file_path ]]; then
-            if grep -q "$search" "$file_path"; then
-                sed -i "s|$search|$replace|g" "$file_path"
-            fi
-        fi
-    done
-}
-
-
 miui-services() {
     jar_util d "miui-services.jar" fw
 	
-	p1=$(find "$work_dir/jar_temp/" -type f -name PolicyManager.smali)
-
-    find_and_replace "Lmiui/os/Build;->IS_INTERNATIONAL_BUILD:Z" "Lmiui/os/Build;->IS_MIUI:Z"
-	
-	sed -i '/sput-boolean v[0-9]\+, Lcom\/miui\/server\/greeze\/PolicyManager;->CN_MODEL:Z/a\
-\n    const/4 v0, 0x0' $p1
+    python3 "$work_dir/bin/package/NOTIFICATION_FIX/A17/patch/apply_miui_services_notiffix.py" \
+        "$work_dir" \
+        "$work_dir/bin/package/NOTIFICATION_FIX/A17/patch/miui_services_notiffix.diff" \
+        "$work_dir/bin/package/NOTIFICATION_FIX/A17/patch/CnNotifFixHook.smali"
 
     jar_util a "miui-services.jar" 
 }

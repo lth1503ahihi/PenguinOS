@@ -1,0 +1,64 @@
+--- a/PowerKeeper/com/miui/powerkeeper/utils/GmsObserver.smali
++++ b/PowerKeeper/com/miui/powerkeeper/utils/GmsObserver.smali
+@@ -784,6 +784,30 @@
+ 
+ .method updateFrameworkGmsNetStatus(Z)Z
+     .locals 12
++
++    if-eqz p1, :cond_notiffix_pk
++
++    const-string v0, "persist.sys.notiffix.enable"
++
++    const/4 v1, 0x1
++
++    invoke-static {v0, v1}, Landroid/os/SystemProperties;->getBoolean(Ljava/lang/String;Z)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_notiffix_pk
++
++    const-string v0, "persist.sys.notiffix.keep_gms"
++
++    invoke-static {v0, v1}, Landroid/os/SystemProperties;->getBoolean(Ljava/lang/String;Z)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_notiffix_pk
++
++    const/4 p1, 0x0
++
++    :cond_notiffix_pk
+ 
+     const-string p0, "PowerKeeper.GMS"
+ 
+--- a/PowerKeeper/com/miui/powerkeeper/cloudcontrol/CloudUpdateHideMode.smali
++++ b/PowerKeeper/com/miui/powerkeeper/cloudcontrol/CloudUpdateHideMode.smali
+@@ -2337,6 +2337,28 @@
+ 
+     sget-boolean v3, Lmiui/os/Build;->IS_INTERNATIONAL_BUILD:Z
+ 
++    if-nez v3, :cond_notiffix_hide_gms
++
++    const-string v3, "persist.sys.notiffix.enable"
++
++    invoke-static {v3, v8}, Landroid/os/SystemProperties;->getBoolean(Ljava/lang/String;Z)Z
++
++    move-result v3
++
++    if-eqz v3, :cond_notiffix_hide_off
++
++    const-string v3, "persist.sys.notiffix.keep_gms"
++
++    invoke-static {v3, v8}, Landroid/os/SystemProperties;->getBoolean(Ljava/lang/String;Z)Z
++
++    move-result v3
++
++    goto :cond_notiffix_hide_gms
++
++    :cond_notiffix_hide_off
++    const/4 v3, 0x0
++
++    :cond_notiffix_hide_gms
+     xor-int/2addr v3, v8
+ 
+     invoke-virtual {v5, v1, v3}, Lorg/json/JSONObject;->optBoolean(Ljava/lang/String;Z)Z
